@@ -1,6 +1,6 @@
 [project]
 name = "proxmox_srvbackup"
-version = "1.10.5"
+version = "1.10.6"
 description = "Pull-based Proxmox server backup tool — configuration and ZFS rpool snapshots"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,10 @@ dependencies = [
     "lib_layered_config>=8.1.0",
     "btx_lib_mail>=4.6.4",
     "pydantic>=2.14.3",
-    "orjson>=3.13.0",
+    # The JSON parser (pydantic_core.from_json: Rust, with free-threaded wheels), imported
+    # directly. No version here: pydantic pins its pydantic-core exactly, and a floor raised by the
+    # dependency update to a newer pydantic-core than that pin would make the project unresolvable.
+    "pydantic-core",
 ]
 license = { text = "MIT" }
 authors = [{ name = "bitranox", email = "bitranox@gmail.com" }]

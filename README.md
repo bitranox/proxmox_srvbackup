@@ -105,7 +105,7 @@ measure for this setup.
 - **Proxmox VE / PBS** nodes accessible via SSH from the backup server
 - **ZFS** on the backup server for storing snapshot streams
 - **SSH** access with per-server keys (generated via `setup-keys` command)
-- Runtime dependencies: `rich-click`, `lib_layered_config`, `lib_log_rich`, `lib_cli_exit_tools`, `btx_lib_mail`, `pydantic`, `orjson`
+- Runtime dependencies: `rich-click`, `lib_layered_config`, `lib_log_rich`, `lib_cli_exit_tools`, `btx_lib_mail`, `pydantic`, `pydantic-core`
 
 ---
 
