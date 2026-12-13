@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.10.7] - 2026-12-13
+
 ### Fixed
 
 - A `--set` value holding a byte that is not valid UTF-8 (on POSIX it reaches Python as a lone
