@@ -12,7 +12,7 @@ dependencies = [
     # 6.4.2: validate_config, the check config --profile runs, refuses exactly what init() refuses.
     "lib_log_rich>=8.3.1",
     "python-dotenv>=1.2.4",
-    "lib_layered_config>=9.1.0",
+    "lib_layered_config>=9.1.1",
     "btx_lib_mail>=4.6.5",
     "pydantic>=2.14.4",
     # The JSON parser (pydantic_core.from_json: Rust, with free-threaded wheels), imported

@@ -12,6 +12,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   surrogate) is again kept as the text given. The previous release handed such text to
   pydantic-core, which raised `TypeError`, and the command failed. The text is encoded before
   parsing, so the byte is refused like any other value that is not JSON.
+- Runtime floor raised: `lib_layered_config>=9.1.1`, which keeps an environment value holding such
+  a byte as text too.
 
 ## [1.10.6] - 2026-12-13
 
