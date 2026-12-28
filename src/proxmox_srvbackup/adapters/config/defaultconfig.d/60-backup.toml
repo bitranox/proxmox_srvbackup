@@ -86,6 +86,7 @@ paths = [
     "/var/lib/proxmox-backup",         # task logs, tokens, catalog cache
 ]
 exclude_patterns = [
+    "/etc/pve/nodes/*/lrm_status.tmp.*", # HA status files that exist for milliseconds; tar lists them, then finds them gone
     # "/etc/systemd/system/*.wants",     # symlink dirs, exclude if You do not want to backup the enabled/disabled states of services
     # "/var/lib/vz/template/cache",      # can be downloaded, might be no need to save it
 ]

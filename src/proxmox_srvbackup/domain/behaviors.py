@@ -105,6 +105,8 @@ def build_summary_report(summary: BackupSummary) -> str:
             lines.append("    config: skipped (disabled)")
         if result.config_error:
             lines.append(f"    config error: {result.config_error}")
+        if result.config_warning:
+            lines.append(f"    config warning: {result.config_warning}")
         if result.zfs_skipped:
             lines.append("    zfs: skipped (disabled)")
         if result.zfs_error:

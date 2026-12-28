@@ -29,8 +29,9 @@ def backup_config_in_memory(
     ssh_timeout: int = 15,
     retention_count: int = 3,
     dry_run: bool = False,
-) -> None:
-    """No-op config backup for testing."""
+) -> str:
+    """No-op config backup for testing; reports no warning."""
+    return ""
 
 
 def backup_zfs_in_memory(

@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import logging
 import subprocess  # nosec B404
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from proxmox_srvbackup.domain.errors import SSHConnectionError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
     from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -31,6 +33,23 @@ _SSH_STREAM_OPTS = [
     "-o",
     "ServerAliveCountMax=3",
 ]
+
+
+@dataclass(frozen=True, slots=True)
+class PipeResult:
+    """How a command streamed to a file ended, for exit codes the caller accepted.
+
+    Attributes:
+        returncode: Exit code of the command (one of the accepted ones).
+        stderr: What the command reported, after the caller's ``clean_stderr``.
+
+    Example:
+        >>> PipeResult(returncode=0, stderr="").returncode
+        0
+    """
+
+    returncode: int
+    stderr: str
 
 
 def _build_ssh_cmd(  # noqa: PLR0913
@@ -101,7 +120,9 @@ def ssh_pipe_to_file(  # noqa: PLR0913
     ssh_key: str,
     user: str = "root",
     timeout: int = 15,
-) -> None:
+    accepted_exit_codes: Collection[int] = (0,),
+    clean_stderr: Callable[[str], str] = str.strip,
+) -> PipeResult:
     """Stream remote command stdout to a local file via SSH.
 
     Opens an SSH connection, runs the command on the remote host, and writes
@@ -115,9 +136,14 @@ def ssh_pipe_to_file(  # noqa: PLR0913
         ssh_key: Path to the SSH private key file.
         user: Remote user (default: root).
         timeout: SSH connection timeout in seconds.
+        accepted_exit_codes: Exit codes after which the file is kept.
+        clean_stderr: Prepares the command's stderr for the result and for the error message.
+
+    Returns:
+        The accepted exit code and the cleaned stderr.
 
     Raises:
-        SSHConnectionError: If SSH connection fails or remote command exits non-zero.
+        SSHConnectionError: If SSH connection fails or the remote command exits with any other code.
     """
     cmd = _build_ssh_cmd(
         host,
@@ -138,11 +164,11 @@ def ssh_pipe_to_file(  # noqa: PLR0913
         except OSError as exc:
             raise SSHConnectionError(f"SSH pipe to {host} failed: {exc}") from exc
 
-    if proc.returncode != 0:
+    reason = clean_stderr(stderr.decode(errors="replace"))
+    if proc.returncode not in accepted_exit_codes:
         local_path.unlink(missing_ok=True)
-        raise SSHConnectionError(
-            f"SSH pipe from {host} exited with code {proc.returncode}: {stderr.decode(errors='replace').strip()}"
-        )
+        raise SSHConnectionError(f"SSH pipe from {host} exited with code {proc.returncode}: {reason}")
+    return PipeResult(returncode=proc.returncode, stderr=reason)
 
 
 def local_run(command: str) -> subprocess.CompletedProcess[str]:
@@ -177,7 +203,13 @@ def local_run(command: str) -> subprocess.CompletedProcess[str]:
     return result
 
 
-def local_pipe_to_file(command: str, local_path: Path) -> None:
+def local_pipe_to_file(
+    command: str,
+    local_path: Path,
+    *,
+    accepted_exit_codes: Collection[int] = (0,),
+    clean_stderr: Callable[[str], str] = str.strip,
+) -> PipeResult:
     """Pipe local command stdout to a file.
 
     Used for self-backup when the backup server backs up its own data.
@@ -185,9 +217,14 @@ def local_pipe_to_file(command: str, local_path: Path) -> None:
     Args:
         command: Shell command whose stdout will be captured.
         local_path: Local file path to write the stream to.
+        accepted_exit_codes: Exit codes after which the file is kept.
+        clean_stderr: Prepares the command's stderr for the result and for the error message.
+
+    Returns:
+        The accepted exit code and the cleaned stderr.
 
     Raises:
-        SSHConnectionError: If the command fails.
+        SSHConnectionError: If the command exits with any other code.
     """
     logger.debug("local_pipe_to_file: %s -> %s", command, local_path)
 
@@ -205,14 +242,15 @@ def local_pipe_to_file(command: str, local_path: Path) -> None:
         except OSError as exc:
             raise SSHConnectionError(f"Local pipe failed: {exc}") from exc
 
-    if proc.returncode != 0:
+    reason = clean_stderr(stderr.decode(errors="replace"))
+    if proc.returncode not in accepted_exit_codes:
         local_path.unlink(missing_ok=True)
-        raise SSHConnectionError(
-            f"Local pipe exited with code {proc.returncode}: {stderr.decode(errors='replace').strip()}"
-        )
+        raise SSHConnectionError(f"Local pipe exited with code {proc.returncode}: {reason}")
+    return PipeResult(returncode=proc.returncode, stderr=reason)
 
 
 __all__ = [
+    "PipeResult",
     "local_pipe_to_file",
     "local_run",
     "ssh_pipe_to_file",

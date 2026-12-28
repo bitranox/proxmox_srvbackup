@@ -164,7 +164,7 @@ class BackupServerConfig(Protocol):
         ssh_timeout: int = ...,
         retention_count: int = ...,
         dry_run: bool = ...,
-    ) -> None: ...
+    ) -> str: ...
 
 
 class BackupServerZfs(Protocol):

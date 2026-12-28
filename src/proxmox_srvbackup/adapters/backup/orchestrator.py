@@ -101,6 +101,7 @@ def backup_server(
     start = time.monotonic()
     config_ok = True
     config_error = ""
+    config_warning = ""
     config_skipped = False
     zfs_ok = True
     zfs_error = ""
@@ -111,7 +112,7 @@ def backup_server(
 
     if want_config and server.backup_configfiles:
         try:
-            backup_config(
+            config_warning = backup_config(
                 server,
                 backup_dir=settings.backup_base_dir,
                 config_paths=settings.config_paths,
@@ -168,6 +169,7 @@ def backup_server(
         server=server.name,
         config_ok=config_ok,
         config_error=config_error,
+        config_warning=config_warning,
         config_skipped=config_skipped,
         zfs_ok=zfs_ok,
         zfs_error=zfs_error,

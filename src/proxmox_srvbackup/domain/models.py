@@ -41,7 +41,8 @@ class BackupResult:
 
     Skipped backup types (disabled in per-server config or filtered by CLI
     ``--type``) are marked via ``config_skipped`` / ``zfs_skipped`` and do
-    not count as errors.
+    not count as errors. ``config_warning`` describes a config archive that was
+    kept although files disappeared while it was made; it is not an error either.
 
     Example:
         >>> r = BackupResult(server="proxmox01", config_ok=True, zfs_ok=True, duration_seconds=42.5)
@@ -55,6 +56,7 @@ class BackupResult:
     server: str
     config_ok: bool = False
     config_error: str = ""
+    config_warning: str = ""
     config_skipped: bool = False
     zfs_ok: bool = False
     zfs_error: str = ""

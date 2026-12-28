@@ -13,14 +13,19 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import rtoml
 
-from proxmox_srvbackup.adapters.backup.config_backup import _build_tar_command  # pyright: ignore[reportPrivateUsage]
+from proxmox_srvbackup.adapters.backup.config_backup import (
+    _build_tar_command,  # pyright: ignore[reportPrivateUsage]
+    _summarize_tar_messages,  # pyright: ignore[reportPrivateUsage]
+)
 from proxmox_srvbackup.adapters.backup.orchestrator import (
     BackupSettings,
     _resolve_ssh_key,  # pyright: ignore[reportPrivateUsage]
 )
 from proxmox_srvbackup.adapters.backup.retention import apply_retention
 from proxmox_srvbackup.adapters.backup.setup_keys import _key_path  # pyright: ignore[reportPrivateUsage]
+from proxmox_srvbackup.adapters.config import loader
 from proxmox_srvbackup.adapters.ssh.commands import _build_ssh_cmd  # pyright: ignore[reportPrivateUsage]
 from proxmox_srvbackup.domain.errors import RetentionError
 from proxmox_srvbackup.domain.models import ServerConfig
@@ -52,9 +57,33 @@ class TestBuildTarCommand:
         result = _build_tar_command([], [])
         assert "tar --hard-dereference --ignore-failed-read -czf -" in result
 
-    def test_stderr_redirect(self) -> None:
+    def test_keeps_stderr_in_english(self) -> None:
         result = _build_tar_command(["/etc"], [])
-        assert result.endswith("2>/dev/null")
+        assert result.startswith("LC_ALL=C tar ")
+        assert "/dev/null" not in result
+
+
+class TestSummarizeTarMessages:
+    """Verify tar's messages are bounded before they reach a log line and a mail."""
+
+    def test_names_five_and_counts_the_rest(self) -> None:
+        stderr = "".join(f"tar: /f{n}: File removed before we read it\n" for n in range(7))
+        summary = _summarize_tar_messages(stderr)
+        assert summary.count("File removed") == 5
+        assert summary.endswith("; (2 more)")
+
+    def test_five_messages_are_all_named(self) -> None:
+        stderr = "".join(f"tar: /f{n}: File removed before we read it\n" for n in range(5))
+        assert "more)" not in _summarize_tar_messages(stderr)
+
+
+class TestShippedExcludes:
+    """Verify the shipped defaults leave out files that only exist for milliseconds."""
+
+    def test_pmxcfs_status_temp_files_are_excluded(self) -> None:
+        defaults = Path(loader.__file__).parent / "defaultconfig.d" / "60-backup.toml"
+        shipped = rtoml.loads(defaults.read_text(encoding="utf-8"))["backup"]["config_paths"]["exclude_patterns"]
+        assert "/etc/pve/nodes/*/lrm_status.tmp.*" in shipped
 
 
 # ---------------------------------------------------------------------------

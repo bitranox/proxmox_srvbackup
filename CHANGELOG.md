@@ -6,6 +6,19 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Fixed
+
+- A config backup no longer fails, and its archive is no longer deleted, when a file disappears while
+  `tar` is reading (exit code 1). The archive is kept, and the log and the summary mail name the file
+  in a `config warning` line. A failed login that also exits 1 but sends no archive still fails.
+- A failed config backup is reported with `tar`'s own message. The reason was always empty before.
+
+### Changed
+
+- The shipped `exclude_patterns` leave out `/etc/pve/nodes/*/lrm_status.tmp.*`, status files the
+  Proxmox HA manager creates and renames every few seconds. A configuration that sets its own
+  `exclude_patterns` replaces the shipped list and has to add the pattern itself.
+
 ## [1.10.7] - 2026-12-13
 
 ### Fixed

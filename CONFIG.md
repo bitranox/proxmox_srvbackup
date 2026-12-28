@@ -646,9 +646,14 @@ paths = [
     "/var/lib/pve-cluster",
 ]
 exclude_patterns = [
+    "/etc/pve/nodes/*/lrm_status.tmp.*",  # HA status files that exist for milliseconds
     "/etc/systemd/system/*.wants",  # symlink dirs, recreated by systemctl enable
 ]
 ```
+
+A file that disappears while `tar` is reading does not fail the config backup: the archive is kept, the
+server stays `OK`, and the log and the summary mail name the file under `config warning`. Any other `tar`
+error fails the config backup and is reported with its reason.
 
 ### Server Definitions
 
