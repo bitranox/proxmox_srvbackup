@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.10.8] - 2026-12-28
+
 ### Fixed
 
 - A config backup no longer fails, and its archive is no longer deleted, when a file disappears while
