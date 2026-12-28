@@ -18,6 +18,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - The shipped `exclude_patterns` leave out `/etc/pve/nodes/*/lrm_status.tmp.*`, status files the
   Proxmox HA manager creates and renames every few seconds. A configuration that sets its own
   `exclude_patterns` replaces the shipped list and has to add the pattern itself.
+- Runtime floor raised: `lib_layered_config>=9.2.1`.
 
 ## [1.10.7] - 2026-12-13
 
